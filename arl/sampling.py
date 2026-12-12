@@ -2,6 +2,28 @@
 import random
 from .environment import Process
 from .fragments import Fragment, Transition
+from .switching import (
+    PolicyRegistry,
+    SwitchBoard,
+    SwitchRequest,
+    SwitchTrajectory,
+    SwitchingActor,
+    direct_reference_episode,
+    reconstruct_prefix_hidden,
+    verify_behavior_provenance,
+)
+
+__all__ = [
+    'Actor',
+    'PolicyRegistry',
+    'SwitchBoard',
+    'SwitchRequest',
+    'SwitchTrajectory',
+    'SwitchingActor',
+    'direct_reference_episode',
+    'reconstruct_prefix_hidden',
+    'verify_behavior_provenance',
+]
 
 class Actor:
     def __init__(self, actor, seed=23):

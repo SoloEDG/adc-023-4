@@ -19,9 +19,12 @@ class Policy:
         p = 1 / (1 + math.exp(-z)) if z >= 0 else math.exp(z) / (1 + math.exp(z))
         return h, p, wv * h + bv
 
-    def logp(self, observation, hidden, action):
-        h, p, value = self.forward(observation, hidden)
+    def logp_from_hidden(self, h, action):
+        """Bernoulli log-probability for an already computed post-observation h."""
         z = self.theta[3] * h + self.theta[4]
         # Softplus form preserves log probabilities even when p rounds to 1.
-        logp = -max(z, 0) - math.log1p(math.exp(-abs(z))) + action * z
-        return h, logp, value
+        return -max(z, 0) - math.log1p(math.exp(-abs(z))) + action * z
+
+    def logp(self, observation, hidden, action):
+        h, p, value = self.forward(observation, hidden)
+        return h, self.logp_from_hidden(h, action), value

@@ -1,6 +1,7 @@
 """Trajectory ownership and fragment-local recurrent replay."""
 from dataclasses import dataclass
 import math
+from typing import Optional
 
 @dataclass(frozen=True)
 class Transition:
@@ -11,6 +12,8 @@ class Transition:
     terminated: bool
     truncated: bool
     behavior_logp: float
+    behavior_version: int = 0
+    source_request_id: Optional[str] = None
 
     def __post_init__(self):
         if self.action not in (0, 1) or not all(math.isfinite(x) for x in
@@ -18,6 +21,11 @@ class Transition:
             raise ValueError('invalid transition')
         if self.behavior_logp > 0 or (self.terminated and self.truncated):
             raise ValueError('invalid probability or boundary')
+        if not isinstance(self.behavior_version, int) or isinstance(self.behavior_version, bool) or self.behavior_version < 0:
+            raise ValueError('invalid behavior version')
+        if self.source_request_id is not None and (
+                not isinstance(self.source_request_id, str) or not self.source_request_id):
+            raise ValueError('invalid switch source')
 
 @dataclass(frozen=True)
 class Fragment:
